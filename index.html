@@ -31,7 +31,7 @@
   .cat .info { padding:10px 12px 12px; background:#fff; }
   .cat strong { display:block; }
   .cat span { color:var(--muted); font-size:12px; }
-  .sheet { background:#fff; border:1px solid var(--line); border-radius:16px; margin-top:18px; overflow:hidden; }
+  .sheet { background:#fff; border:1px solid var(--line); border-radius:16px; margin-top:18px; overflow:hidden; scroll-margin-top:96px; }
   .sheet-top { display:block; }
   .photo { min-height:180px; background:#f7f8fb; border-right:1px dashed #d5dae4; display:grid; place-items:center; color:#8b93a3; text-align:center; padding:16px; }
   .intro { padding:18px 20px; }
@@ -54,18 +54,6 @@
     .photo { border-right:0; border-bottom:1px dashed #d5dae4; }
   }
 
-  .compare { background:#fff; border:1px solid var(--line); border-radius:16px; margin-top:18px; padding:16px; }
-  .compare h2 { margin:0 0 4px; font-size:22px; }
-  .compare .hint { margin:0 0 12px; color:var(--muted); font-size:13px; }
-  .compare select { border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:inherit; margin-bottom:10px; }
-  .picks { display:flex; flex-wrap:wrap; gap:8px; }
-  .picks button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer; }
-  .picks button.on { border-color:#0e4c9b; background:#fff4c2; font-weight:700; }
-  .stage { min-height:280px; margin-top:16px; display:flex; align-items:flex-end; justify-content:center; gap:28px; flex-wrap:wrap; }
-  .unit { text-align:center; width:180px; }
-  .barbox { margin:0 auto; background:#0e4c9b; border-radius:4px 4px 0 0; opacity:.85; }
-  .unit .nm { font-weight:700; margin-top:8px; }
-  .unit .dm { font-size:12px; color:var(--muted); }
   @media print { header,.no-print { display:none !important; } body { background:#fff; } }
 </style>
 </head>
@@ -98,8 +86,8 @@ const book = document.getElementById("book");
 const nav = document.getElementById("nav");
 const cats = document.getElementById("cats");
 function cell(v){ return v ? v : '<span class="empty">—</span>'; }
-nav.innerHTML = DATA.map(s => `<a href="#${s.id}">${s.short}</a>`).join("");
-cats.innerHTML = DATA.map(s => `<a class="cat" href="#${s.id}"><div class="info"><strong>${s.short}</strong><span>${s.rows.length} 个型号</span></div></a>`).join("");
+nav.innerHTML = DATA.map(s => `<a href="#${s.id}" data-go="${s.id}">${s.short}</a>`).join("");
+cats.innerHTML = DATA.map(s => `<a class="cat" href="#${s.id}" data-go="${s.id}"><div class="info"><strong>${s.short}</strong><span>${s.rows.length} 个型号</span></div></a>`).join("");
 function render(){
   const q = qEl.value.trim().toLowerCase();
   document.querySelector(".hero").style.display = q ? "none" : "";
@@ -117,65 +105,16 @@ function render(){
 }
 qEl.addEventListener("input", render);
 
-const picked = { cat: "mf", ids: ["12N3L-BS", "12N9-BS", "YTX7A-BS"] };
-function parseDims(s){
-  const nums = String(s||"").match(/\d+(?:\.\d+)?/g);
-  if (!nums || nums.length < 2) return null;
-  return { L: +nums[0], H: +nums[nums.length - 1] };
+function go(id){
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-function compareHtml(){
-  const s = DATA.find(x => x.id === picked.cat) || DATA[0];
-  const chips = s.rows.map(r => {
-    const on = picked.ids.includes(r[0]);
-    return `<button type="button" class="${on?"on":""}" data-model="${r[0]}">${r[0]}</button>`;
-  }).join("");
-  const opts = DATA.map(x => `<option value="${x.id}" ${x.id===picked.cat?"selected":""}>${x.short}</option>`).join("");
-  const items = s.rows.filter(r => picked.ids.includes(r[0]) && parseDims(r[3]));
-  let stage = `<p class="hint">请再选一个型号。</p>`;
-  if (items.length >= 2){
-    const maxH = Math.max(...items.map(r => parseDims(r[3]).H));
-    stage = items.map(r => {
-      const d = parseDims(r[3]);
-      const h = Math.max(48, Math.round(170 * d.H / maxH));
-      const w = Math.max(36, Math.round(h * d.L / d.H));
-      return `<div class="unit"><div class="barbox" style="width:${w}px;height:${h}px"></div><div class="nm">${r[0]}</div><div class="dm">${r[1]} ${r[2]}<br>${r[3]} mm</div></div>`;
-    }).join("");
-  }
-  return `<section class="compare" id="compare"><h2>大小对比</h2><p class="hint">同一类里选 2 或 3 个型号。正面图没有文字，只按长和高缩放，底部对齐。</p><select id="cmp-cat">${opts}</select><div class="picks">${chips}</div><div class="stage">${stage}</div></section>`;
-}
-function bindCompare(){
-  const cat = document.getElementById("cmp-cat");
-  if (!cat) return;
-  cat.onchange = () => {
-    picked.cat = cat.value;
-    const s = DATA.find(x => x.id === picked.cat);
-    picked.ids = s.rows.slice(0, 3).map(r => r[0]);
-    paint();
-  };
-  document.querySelectorAll(".picks button").forEach(btn => {
-    btn.onclick = () => {
-      const id = btn.dataset.model;
-      if (picked.ids.includes(id)) picked.ids = picked.ids.filter(x => x !== id);
-      else {
-        if (picked.ids.length >= 3) picked.ids.shift();
-        picked.ids.push(id);
-      }
-      paint();
-    };
-  });
-}
-function paint(){
-  _render();
-  if (!qEl.value.trim()) {
-    const nav = document.getElementById("nav");
-    nav.insertAdjacentHTML("beforeend", '<a href="#compare">大小对比</a>');
-    book.insertAdjacentHTML("afterbegin", compareHtml());
-    bindCompare();
-  }
-}
-const _render = render;
-render = paint;
-
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-go]");
+  if (!a) return;
+  e.preventDefault();
+  go(a.dataset.go);
+});
 render();
 
 
