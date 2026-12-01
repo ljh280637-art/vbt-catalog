@@ -9,7 +9,7 @@
   * { box-sizing: border-box; }
   body { margin:0; font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--desk); }
   a { color: inherit; }
-  header { position:sticky; top:0; z-index:20; background:#fff500; border-bottom:3px solid #1d4e9e; }
+  header { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); box-shadow:0 1px 0 #fff500; }
   .bar { max-width:1120px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 16px; }
   .logo { height:46px; width:auto; display:block; }
   .name { margin:0; font-size:18px; font-weight:700; }
@@ -18,16 +18,13 @@
   .search input { border:0; outline:none; width:100%; font-size:15px; }
   .btn { border:0; background:var(--navy); color:#fff; border-radius:8px; min-height:40px; padding:0 14px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
   nav { max-width:1120px; margin:0 auto; display:flex; gap:6px; overflow-x:auto; padding:0 16px 12px; }
-  nav a { flex:0 0 auto; text-decoration:none; border:1px solid #1d4e9e; border-radius:999px; padding:6px 12px; font-size:13px; background:#fff; color:#1d4e9e; font-weight:600; }
+  nav a { flex:0 0 auto; text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; background:#fff; color:var(--ink); }
   main { max-width:1120px; margin:0 auto; padding:20px 16px 48px; }
-  .hero { background:#fff500; color:#172033; border-radius:16px; padding:16px; }
-  .banner { width:100%; height:auto; display:block; background:#fff; border-radius:10px; }
-  .hero-copy { padding:14px 8px 4px; }
-  .hero h1 { margin:0 0 6px; font-size:26px; color:#e10600; }
-  .hero p { margin:0; color:#1d4e9e; }
-  .hero h1 { margin:8px 0 8px; font-size:32px; line-height:1.2; }
-  .hero p { margin:0; color:#dbe7ff; }
-  .hero-photo { border:2px dashed rgba(255,226,74,.8); border-radius:12px; min-height:160px; display:grid; place-items:center; text-align:center; color:#ffe24a; padding:16px; }
+  .hero { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .banner { width:100%; height:auto; display:block; background:#fff; }
+  .hero-copy { padding:18px 22px 20px; border-top:4px solid #fff500; }
+  .hero h1 { margin:0 0 6px; font-size:26px; line-height:1.25; color:var(--ink); }
+  .hero p { margin:0; color:var(--muted); }
   .cats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0 8px; }
   .cat { background:#fff; border:1px solid var(--line); border-radius:12px; text-decoration:none; overflow:hidden; display:flex; flex-direction:column; }
   .cat .ph { height:170px; background:#f4f5f7; border-bottom:1px solid var(--line); display:grid; place-items:center; overflow:hidden; }
